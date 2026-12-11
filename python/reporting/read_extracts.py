@@ -10,8 +10,21 @@ class read_extracts():
 
     def read_positions(self):
         
-        tables = camelot.read_pdf(self.file_path, flavor = 'stream')
-        print(tables[0].df)
+        
+        tables = camelot.read_pdf(self.file_path, flavor = 'stream',
+                                    header_text='UNIDADES / NOMINAL',
+                                    footer_text='RENTA FIJA',
+                                    columns = ["140,303,451"],
+                                    split_text=True,
+                                    edge_tol=30,row_tol=16,column_tol=0)
+
+        print(tables[0].parsing_report)
+
+        valores_df = tables[0].df
+
+        #Comprobacion consistencia
+        num_valores = valores_df.tail(1).iloc[:,1]
+        total_valores = valores_df.tail(1).iloc[:,3]
 
         with pdfplumber.open(self.file_path) as pdf:
             page = pdf.pages[0]
